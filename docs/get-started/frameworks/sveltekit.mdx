@@ -82,7 +82,7 @@ SvelteKit's `$app/forms`, `$app/navigation` and `$app/state` modules need Svelte
 
 <Callout variant="info">
 
-Storybook 10 used `parameters.sveltekit_experimental` for these mocks. Storybook 11 removes it, and a story that still sets it fails with an error. See the [migration guide](https://github.com/storybookjs/storybook/blob/next/MIGRATION.md#sveltekit-sveltekit_experimental-parameters-removed) to update your stories.
+Storybook 10 used `parameters.sveltekit_experimental` for these mocks. Storybook 11 removes it, and a story that still sets it fails with an error. Run `npx storybook automigrate sveltekit-mocking-before-each` to rewrite it into `beforeEach`, and see the [migration guide](https://github.com/storybookjs/storybook/blob/next/MIGRATION.md#sveltekit-sveltekit_experimental-parameters-removed) for the files that it can't migrate.
 
 </Callout>
 
@@ -231,6 +231,8 @@ The Svelte frameworks ship with built-in support for writing stories for your Sv
 
 Storybook 11 reads Svelte component props on the server by default, with [`svelte2tsx`](https://github.com/sveltejs/language-tools/tree/master/packages/svelte2tsx) and [`typescript`](../../configure/integration/typescript.mdx) 5.9 or 6 (including in JavaScript projects, where it reads JSDoc comments). New projects need no docgen configuration.
 
+The docgen engine generates [controls](../../essentials/controls.mdx) and [documentation](../../writing-docs/autodocs.mdx). When it runs on the server, docgen also improves [skill output](../../ai/skills/component-docs.mdx).
+
 <Callout variant="info">
 
 The Storybook 10 builder-based docgen is still available, but it is deprecated. It will be removed in Storybook 12. To use it, set [`features.docgenServer: false`](../../api/main-config/main-config-features.mdx#docgenserver) in your main config. See the [`docgen`](#docgen) option.
@@ -247,7 +249,7 @@ First, install the framework:
 
 <CodeSnippets path="sveltekit-install.md" />
 
-Then, update your `.storybook/main.js|ts` to change the framework property and remove `@storybook/addon-svelte-csf` from `addons`:
+Then, update your `.storybook/main.js|mjs|ts` to change the framework property and remove `@storybook/addon-svelte-csf` from `addons`:
 
 <CodeSnippets path="sveltekit-add-framework.md" />
 
