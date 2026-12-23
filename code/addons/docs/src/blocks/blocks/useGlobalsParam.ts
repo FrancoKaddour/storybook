@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 
 import { GLOBALS_UPDATED } from 'storybook/internal/core-events';
-import type { Globals } from 'storybook/internal/csf';
 import { buildArgsParam } from 'storybook/internal/router';
 import type { DocsContextProps, StoryId } from 'storybook/internal/types';
 
@@ -16,7 +15,9 @@ export const useGlobalsParam = (
   storyId: StoryId | undefined,
   context: DocsContextProps | null
 ): string => {
-  const [param, setParam] = useState(() => {
+  // Always read from the docs store. The `GLOBALS_UPDATED` payload can't be trusted, because nested
+  // `inline: false` story iframes emit the event on this channel too, with their own globals.
+  const readParam = () => {
     if (!storyId || !context) {
       return '';
     }
@@ -26,24 +27,17 @@ export const useGlobalsParam = (
     } catch {
       return '';
     }
-  });
+  };
+  const [param, setParam] = useState(readParam);
 
   useEffect(() => {
     if (!storyId || !context) {
       return undefined;
     }
-    const onGlobalsUpdated = ({
-      initialGlobals,
-      globals,
-    }: {
-      initialGlobals: Globals;
-      globals: Globals;
-    }) => {
-      setParam(buildArgsParam(initialGlobals, globals));
-    };
+    const onGlobalsUpdated = () => setParam(readParam());
     context.channel.on(GLOBALS_UPDATED, onGlobalsUpdated);
     return () => context.channel.off(GLOBALS_UPDATED, onGlobalsUpdated);
-  }, [context?.channel, storyId]);
+  }, [context, storyId]);
 
   return param;
 };

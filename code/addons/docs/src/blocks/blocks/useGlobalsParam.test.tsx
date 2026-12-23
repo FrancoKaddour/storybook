@@ -48,16 +48,29 @@ describe('useGlobalsParam', () => {
 
   it('updates when the user changes a global from the toolbar', () => {
     const handlers: Record<string, (...args: any[]) => void> = {};
+    const storyContext = { initialGlobals: { theme: 'light' }, globals: { theme: 'light' } };
+    const context = createMockContext(storyContext, handlers);
+    const { result } = renderHook(() => useGlobalsParam('button--primary', context));
+    expect(result.current).toBe('');
+
+    storyContext.globals = { theme: 'dark' };
+    act(() => {
+      handlers[GLOBALS_UPDATED]({ initialGlobals: { theme: 'light' }, globals: { theme: 'dark' } });
+    });
+    expect(result.current).toBe('theme:dark');
+  });
+
+  it('ignores the globals in the event payload when the docs store did not change', () => {
+    const handlers: Record<string, (...args: any[]) => void> = {};
     const context = createMockContext(
       { initialGlobals: { theme: 'light' }, globals: { theme: 'light' } },
       handlers
     );
     const { result } = renderHook(() => useGlobalsParam('button--primary', context));
-    expect(result.current).toBe('');
 
     act(() => {
       handlers[GLOBALS_UPDATED]({ initialGlobals: { theme: 'light' }, globals: { theme: 'dark' } });
     });
-    expect(result.current).toBe('theme:dark');
+    expect(result.current).toBe('');
   });
 });
